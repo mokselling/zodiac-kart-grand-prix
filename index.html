@@ -365,6 +365,13 @@
     font-weight: 900; font-size: 18px; padding: 8px 20px; border-radius: 24px;
     max-width: 94vw; text-align: center; line-height: 1.3;
   }
+  #disconnectPrompt {
+    top: 15%; left: 50%; transform: translateX(-50%); z-index: 9;
+    background: rgba(120,18,12,.92); border: 2px solid #ffd166; color: #fff;
+    font-weight: 900; font-size: 17px; padding: 10px 18px; border-radius: 16px;
+    max-width: min(92vw, 620px); text-align: center; line-height: 1.35;
+    box-shadow: 0 8px 24px rgba(0,0,0,.45); pointer-events: none;
+  }
   #warnBox {
     top: 17%; left: 50%; transform: translateX(-50%); z-index: 8;
     background: rgba(190,30,20,.88); color: #fff; font-weight: 900; font-size: 16px;
@@ -1181,7 +1188,7 @@ body.forceLandscape #btnSkill .cd { font-size: 10.5px; min-height: 12px; }
 
     <div class="howto">
       <div><span class="ico">🕹️</span><b>點玩：</b>自動加速，左右轉向，急彎煞車，唔好衝出草地。手動油門：倒數「1」之後先撳加速。</div>
-      <div><span class="ico">🔵</span><b>氮氣：</b>撳一下自動噴到用完；藍條自動回滿，道具箱補 25%。</div>
+      <div><span class="ico">🔵</span><b>氮氣：</b>撳一下自動噴到用完；藍條自動回滿，道具箱補 5%。</div>
       <div><span class="ico">🎁</span><b>道具＋技能：</b>撞發光箱攞道具（最多儲兩個，用完第一個第二個自動補上）；紫色掣放專屬技能：⚡能量 3 格（10/15/20 秒逐格儲滿），儲得越多階數越高（I/II/III），用任何一階清晒能量。</div>
       <div><span class="ico">📱</span>手機打橫玩視野闊啲。鍵盤：方向鍵／WASD，Shift／F 氮氣，空白道具，E／Q 技能。</div>
     </div>
@@ -1251,6 +1258,7 @@ body.forceLandscape #btnSkill .cd { font-size: 10.5px; min-height: 12px; }
       <span id="attackerIcon" aria-hidden="true">💥</span>
     </div>
   </div>
+  <div class="hud hidden" id="disconnectPrompt" role="alert" aria-live="assertive"></div>
   <div class="hud hidden" id="toast"></div>
   <div class="hud hidden" id="banner"></div>
 
@@ -1430,7 +1438,7 @@ var I18N = {
 "開賽氮氣為 0": "Nitro starts at 0",
 "，畫面上方條": " — the ",
 "藍色氮氣條": "blue nitro bar",
-"會自己慢慢回滿（操控高回得快啲），撞道具箱再補 25%。直路同出彎噴最抵；入急彎前收油轉向，唔好一路噴住入彎，好易衝出草地。氮氣滿咗個掣會發光提你用。": " at the top refills by itself (higher Handling = faster), and item boxes add 25%. Best on straights and corner exits; ease off before sharp bends or you'll fly onto the grass. The button glows when nitro is full.",
+"會自己慢慢回滿（操控高回得快啲），撞道具箱再補 5%。直路同出彎噴最抵；入急彎前收油轉向，唔好一路噴住入彎，好易衝出草地。氮氣滿咗個掣會發光提你用。": " at the top refills by itself (higher Handling = faster), and item boxes add 5%. Best on straights and corner exits; ease off before sharp bends or you'll fly onto the grass. The button glows when nitro is full.",
 "飛坡跳台：": "Jump ramps: ",
 "高速衝上高坡頂、或者黃黑紋跳台，架車會": "hit a hill crest or yellow-black ramp at speed and your kart ",
 "成架飛起": "launches into the air",
@@ -1831,7 +1839,9 @@ var I18N = {
 " 位＋AI 補位": " + AI fill",
 "⚠️ ": "⚠️ ",
 " 斷線，AI 接手佢架車": " disconnected — AI takes over their kart",
+" 連線中斷（逾5秒冇更新），AI 接手佢架車": " connection lost (no update for over 5s) — AI takes over their kart",
 "⚠️ 房主斷線，AI 接手全部對手，比賽繼續！": "⚠️ Host disconnected — AI takes over all rivals, race continues!",
+"⚠️ 連線中斷（逾5秒收唔到房主更新），AI 接手全部對手，比賽繼續！": "⚠️ Connection lost (no host update for over 5s) — AI takes over all rivals, race continues!",
 "🌐 聯網比賽唔可以暫停，其他人照跑緊！": "🌐 Online races can't pause — everyone else is still racing!",
 "⏳ 只有房主可以重新開賽，返大堂等佢啦": "⏳ Only the host can restart — back to the lobby to wait",
 "🌐 房間 ": "🌐 Room ",
@@ -1854,7 +1864,7 @@ var I18N = {
 "⚠️ 房主要全程開住呢頁；個別網絡可能連唔到，連唔到可用 AI 補位。": "⚠️ The host must keep this page open; some networks may not connect — use AI fill if needed.",
 "單人跑 3 圈鬥快，紀錄存喺呢部裝置。": "Solo, 3 laps against the clock. Records stay on this device.",
 "自動加速，左右轉向，急彎煞車，唔好衝出草地。手動油門：倒數「1」之後先撳加速。": "Auto-accelerate is on — steer left/right, brake for sharp bends, stay off the grass. Manual throttle: hit the gas just after the countdown “1”.",
-"撳一下自動噴到用完；藍條自動回滿，道具箱補 25%。": "Tap once and it boosts until empty; the blue bar refills itself, item boxes add 25%.",
+"撳一下自動噴到用完；藍條自動回滿，道具箱補 5%。": "Tap once and it boosts until empty; the blue bar refills itself, item boxes add 5%.",
 "道具＋技能：": "Items + skills: ",
 "撞發光箱攞道具（最多儲兩個，用完第一個第二個自動補上）；紫色掣放專屬技能：⚡能量 3 格（10/15/20 秒逐格儲滿），儲得越多階數越高（I/II/III），用任何一階清晒能量。": "Smash glowing boxes for items (hold up to 2 — the second queues up and moves in when the first is used); purple button fires your signature skill: ⚡3 energy bars fill in 10/15/20s — save longer for Tier II/III, using any tier spends all energy.",
 "手機打橫玩視野闊啲。鍵盤：方向鍵／WASD，Shift／F 氮氣，空白道具，E／Q 技能。": "Landscape on phone gives a wider view. Keyboard: Arrows/WASD, Shift/F nitro, Space item, E/Q skill.",
@@ -3462,10 +3472,19 @@ function setupRace(){
         entry.kind === "human" ? cleanName(entry.name, ch.nick) : (entry.displayName || ch.nick));
       r.netId = entry.kind === "human" ? entry.id : "ai" + g;
       r.isHuman = entry.kind === "human";
-      r.isRemote = !isMe && (entry.kind === "human" || NET.role === "guest");
+      r.isRemote = !isMe && !!NET.role && (entry.kind === "human" || NET.role === "guest");
       if (isMe) G.player = r;
       G.racers.push(r);
     });
+    /* 心跳由真正入場倒數一刻起計，俾足 5 秒寬限先判靜默斷線 */
+    if (NET.role === "host"){
+      NET.lastGuestStateAt = {};
+      G.racers.forEach(function(r){
+        if (r.isHuman && !r.isPlayer) NET.lastGuestStateAt[r.netId] = performance.now();
+      });
+    } else if (NET.role === "guest"){
+      NET.lastHostSnapAt = performance.now();
+    }
     G.lineupAnimals = []; G.lineupNpc = [0,0,0];
   } else {
   var pool = [];
@@ -4406,7 +4425,7 @@ function aiUpdateNitro(r, dt){
     return;
   }
   r.nitro = Math.min(1, r.nitro + dt *
-    (0.04 + Math.min(1, r.speed / r.maxSpeed) * 0.034) * (0.82 + r.char.hdl * 0.09));
+    (0.04 + Math.min(1, r.speed / r.maxSpeed) * 0.034) * (0.82 + r.char.hdl * 0.09) * 0.25); // 被動回氣再減一半＝原本四分一（道具箱 +5%）
   if (r.spinTimer > 0 || r.airTimer > 0 || !r.grounded) return;
   if (r.nitroCooldown > 0 || r.speed < r.maxSpeed * 0.55) return;
   if (r.nitro < (near || fin ? 0.22 : 0.45)) return;
@@ -4816,7 +4835,7 @@ function updatePlayer(dt){
     p.nitroActive = false; p.nitroLatch = false;
   } else {
     /* 純氮氣加速：撳一下自動噴到用完為止，唔使長按；噴緊再撳一下取消。
-       藍條自動回氣（操控越高回得越快），撞道具箱再補 25%。 */
+       藍條自動回氣（操控越高回得越快），撞道具箱再補 5%。 */
     var wantNitro = p.nitroLatch && p.airTimer <= 0 && p.rocketTimer <= 0;
     if (wantNitro && p.nitro > 0.01){
       if (!p.nitroActive){ AudioSys.nitroStart(); G.shake = Math.max(G.shake, 0.18); }
@@ -4830,7 +4849,7 @@ function updatePlayer(dt){
       p.nitroActive = false;
       if (p.nitroLatch && p.nitro <= 0.01) p.nitroLatch = false;
       if (!p.nitroLatch){
-        var refill = (0.042 + Math.min(1, speedPercent) * 0.038) * (0.82 + p.char.hdl * 0.09);
+        var refill = (0.042 + Math.min(1, speedPercent) * 0.038) * (0.82 + p.char.hdl * 0.09) * 0.25; // 被動回氣再減一半＝原本四分一（道具箱 +5%）
         p.nitro = Math.min(1, p.nitro + refill * dt);
       }
     }
@@ -5138,7 +5157,7 @@ function checkRacerPickups(r){
     if (crossedZ(r, box.seg * SEG_LEN, 420) && Math.abs(box.offset - r.offset) < 0.3 && r.speed > 800){
       if (canTakeItem(r)){
         box.taken = true; box.respawn = 6;
-        r.nitro = Math.min(1, r.nitro + 0.25); // 道具箱補氮氣
+        r.nitro = Math.min(1, r.nitro + 0.05); // 道具箱補氮氣 +5%（全車手）
         giveItem(r, box.strong);
         if (box.strong && r.isPlayer)
           showToast(LANG === "en" ? "★ Reward item! Obstacle route cleared" : "★ 獎勵道具！路障路過關");
@@ -9424,6 +9443,15 @@ function showToast(text, ms){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ el.toast.classList.add("hidden"); }, ms || 1900);
 }
+var disconnectPromptTimer = null;
+function showDisconnectPrompt(text, ms){
+  var box = document.getElementById("disconnectPrompt");
+  if (!box) return;
+  box.textContent = text;
+  box.classList.remove("hidden");
+  clearTimeout(disconnectPromptTimer);
+  disconnectPromptTimer = setTimeout(function(){ box.classList.add("hidden"); }, ms || 4200);
+}
 function updateItemSlot(){
 var p = G.player;
 var nameEl = document.getElementById("itemName");
@@ -9924,8 +9952,10 @@ var NET = {
   code: null, myId: null, roster: [],
   raceId: null, lineup: null, racing: false,
   busy: false, lastSendAt: 0, lastProfileSig: "", joinAttempts: 0, helloTimer: null,
-  joinTimer: null, createTimer: null, welcomed: false, retries: 0
+  joinTimer: null, createTimer: null, welcomed: false, retries: 0,
+  lastGuestStateAt: {}, lastHostSnapAt: 0
 };
+var NET_HEARTBEAT_TIMEOUT_MS = 5000; /* 靜默斷線：逾 5 秒冇狀態／快照就 AI 接手 */
 var NET_PREFIX = "zodiac-kart-mokselling-";
 var NET_ICE = { iceServers: [
   { urls: "stun:stun.l.google.com:19302" },
@@ -10094,6 +10124,7 @@ function netCleanup(silent){
   NET.code = null; NET.myId = null; NET.roster = [];
   NET.raceId = null; NET.lineup = null; NET.racing = false;
   NET.busy = false; NET.welcomed = false; NET.lastProfileSig = "";
+  NET.lastGuestStateAt = {}; NET.lastHostSnapAt = 0;
   if (!silent) renderLobbySlots(); else updateOnlineUI();
 }
 function netFail(statusText){
@@ -10179,7 +10210,8 @@ function setupHostConn(conn){
       broadcastLobby();
       renderLobbySlots();
     } else if (msg.t === "state" && NET.racing && msg.raceId === NET.raceId){
-      applyPackedState(msg.s, conn.peer);
+      if (applyPackedState(msg.s, conn.peer))
+        NET.lastGuestStateAt[conn.peer] = performance.now();
     } else if (msg.t === "bye"){
       hostDropGuest(conn.peer);
     }
@@ -10187,17 +10219,23 @@ function setupHostConn(conn){
   conn.on("close", function(){ hostDropGuest(conn.peer); });
   conn.on("error", function(){ hostDropGuest(conn.peer); });
 }
-function hostDropGuest(peerId){
+function hostDropGuest(peerId, silent){
   var wasInRoster = NET.roster.some(function(m){ return m.id === peerId; });
   if (!wasInRoster && !NET.conns[peerId]) return;
   var gone = NET.roster.filter(function(m){ return m.id === peerId; })[0];
+  var conn = NET.conns[peerId];
   delete NET.conns[peerId];
+  delete NET.lastGuestStateAt[peerId];
   NET.roster = NET.roster.filter(function(m){ return m.id !== peerId; });
+  /* 靜默斷線時連線可能仲開住：主動閂，免得對方遲啲再送狀態入嚟 */
+  if (conn){ try { conn.close(); } catch (e) {} }
   if (NET.racing){
     G.racers.forEach(function(r){
       if (r.netId === peerId && r.isRemote){
         r.isRemote = false; r.netTarget = null; /* AI 接手，架車照跑 */
-        showToast("⚠️ " + r.displayName + " 斷線，AI 接手佢架車", 2600);
+        showToast("⚠️ " + r.displayName + (silent
+          ? " 連線中斷（逾5秒冇更新），AI 接手佢架車"
+          : " 斷線，AI 接手佢架車"), silent ? 3600 : 2600);
       }
     });
   } else if (gone) {
@@ -10304,6 +10342,7 @@ function setupGuestConn(conn, code){
     } else if (msg.t === "start"){
       beginOnlineRace(msg);
     } else if (msg.t === "snap" && NET.racing && msg.raceId === NET.raceId){
+      NET.lastHostSnapAt = performance.now();
       if (typeof msg.rt === "number" && isFinite(msg.rt) && G.state === "racing" &&
           Math.abs(msg.rt - G.raceTime) > 1.2) G.raceTime = msg.rt;
       (Array.isArray(msg.ss) ? msg.ss : []).forEach(function(arr){
@@ -10314,16 +10353,26 @@ function setupGuestConn(conn, code){
   conn.on("close", function(){ guestHostGone(); });
   conn.on("error", function(){ if (!NET.welcomed) guestHostGone(); });
 }
-function guestHostGone(){
+function guestHostGone(silent){
   if (!NET.peer && !NET.role) return;
   if (NET.racing && (G.state === "racing" || G.state === "countdown" || G.state === "finished")){
-    /* 房主走咗：全部對手交俾本機 AI，比賽照完成 */
+    /* 房主走咗／靜默斷線：全部對手交俾本機 AI，比賽照完成 */
     G.racers.forEach(function(r){ if (r.isRemote){ r.isRemote = false; r.netTarget = null; } });
-    showToast("⚠️ 房主斷線，AI 接手全部對手，比賽繼續！", 3200);
+    showToast(silent
+      ? "⚠️ 連線中斷（逾5秒收唔到房主更新），AI 接手全部對手，比賽繼續！"
+      : "⚠️ 房主斷線，AI 接手全部對手，比賽繼續！", silent ? 4200 : 3200);
+    if (silent){
+      /* 專用提示牌 + toast：比賽中其他 toast 蓋唔走斷線提示 */
+      showDisconnectPrompt("⚠️ 連線中斷（逾5秒收唔到房主更新），AI 接手全部對手，比賽繼續！", 4200);
+      setOnlineStatus("⚠️ 連線中斷（逾5秒收唔到房主更新），AI 接手全部對手，比賽繼續！", "err");
+    }
     var keepLineup = NET.lineup, keepRaceId = NET.raceId, keepCode = NET.code;
-    netCleanup(true);
+    var keepMyId = NET.myId;
+    var keepRoster = NET.roster.filter(function(m){ return m.id === NET.myId; });
+    netCleanup(true); /* 閂埋仲開住嘅連線，遲到快照唔會再入嚟 */
     NET.lineup = keepLineup; NET.raceId = keepRaceId; NET.code = keepCode; NET.racing = true;
-    updateOnlineUI();
+    NET.myId = keepMyId; NET.roster = keepRoster;
+    renderLobbySlots();
     return;
   }
   if (NET.welcomed || NET.role === "guest"){
@@ -10377,6 +10426,11 @@ function startOnlineRaceAsHost(){
   NET.lineup = lineup;
   NET.raceId = "r" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
   NET.racing = true;
+  NET.lastGuestStateAt = {};
+  NET.roster.forEach(function(m){
+    if (m.id !== NET.myId) NET.lastGuestStateAt[m.id] = performance.now();
+  });
+  NET.lastHostSnapAt = 0;
   G.mode = "online";
   resolveTrackChoice(); /* 房主抽好隨機地圖先廣播，全房跑同一條 */
   netBroadcast({ t: "start", raceId: NET.raceId, code: NET.code,
@@ -10392,6 +10446,8 @@ function beginOnlineRace(msg){
   NET.lineup = msg.lineup;
   NET.raceId = msg.raceId;
   NET.racing = true;
+  NET.lastGuestStateAt = {};
+  NET.lastHostSnapAt = performance.now();
   G.mode = "online";
   if (typeof msg.trackIdx === "number") G.trackIdx = Math.max(0, Math.min(TRACKS.length - 1, msg.trackIdx | 0));
   if (typeof msg.difficulty === "number") G.difficulty = Math.max(0, Math.min(2, msg.difficulty | 0));
@@ -10415,10 +10471,10 @@ function packState(r){
           (r.boostTimer > 0 || r.starTimer > 0) ? 1 : 0];
 }
 function applyPackedState(arr, expectId){
-  if (!Array.isArray(arr) || arr.length < 8 || arr[0] !== expectId) return;
+  if (!Array.isArray(arr) || arr.length < 8 || arr[0] !== expectId) return false;
   var r = null;
   for (var i = 0; i < G.racers.length; i++) if (G.racers[i].netId === expectId) { r = G.racers[i]; break; }
-  if (!r || r.isPlayer || !r.isRemote) return;
+  if (!r || r.isPlayer || !r.isRemote) return false;
   var num = function(v, lo, hi){ v = Number(v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; };
   r.netTarget = {
     progress: num(arr[1], -20000, TOTAL_LAPS * trackLength + 60000),
@@ -10434,6 +10490,7 @@ function applyPackedState(arr, expectId){
     boost: !!arr[12],
     at: performance.now()
   };
+  return true;
 }
 function updateRemote(r, dt){
   var t = r.netTarget;
@@ -10468,10 +10525,29 @@ function updateRemote(r, dt){
   if (r.wobbleTimer > 0) r.wobbleTimer -= dt;
   r.bumpTilt *= Math.max(0, 1 - dt * 5);
 }
+/* 心跳檢查：連線冇 close 但對方靜默停送（切 App／網絡凍結）都要接手。
+   房主逐位客人睇最後狀態時間；客人睇最後房主快照時間。逾 5 秒觸發。 */
+function netHeartbeatCheck(now){
+  if (!NET.racing || !NET.role || !G.player) return;
+  if (G.state !== "countdown" && G.state !== "racing" && G.state !== "finished") return;
+  now = (typeof now === "number" && isFinite(now)) ? now : performance.now();
+  if (NET.role === "host"){
+    Object.keys(NET.lastGuestStateAt).forEach(function(peerId){
+      var last = NET.lastGuestStateAt[peerId];
+      if (typeof last === "number" && now - last > NET_HEARTBEAT_TIMEOUT_MS)
+        hostDropGuest(peerId, true);
+    });
+  } else if (NET.role === "guest"){
+    if (NET.lastHostSnapAt && now - NET.lastHostSnapAt > NET_HEARTBEAT_TIMEOUT_MS)
+      guestHostGone(true);
+  }
+}
 function netTick(){
   if (!NET.racing || !NET.role || !G.player) return;
   if (G.state !== "countdown" && G.state !== "racing" && G.state !== "finished") return;
   var now = performance.now();
+  netHeartbeatCheck(now); /* 每幀查，唔受下面 15 次/秒送出節流影響 */
+  if (!NET.role) return; /* 客人靜默斷線已轉 AI 補位 */
   if (now - NET.lastSendAt < 66) return; /* 約 15 次/秒 */
   NET.lastSendAt = now;
   if (NET.role === "guest"){
