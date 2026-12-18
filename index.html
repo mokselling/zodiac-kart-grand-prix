@@ -10848,6 +10848,7 @@ function bindInput(){
     ArrowUp:"gas", KeyW:"gas", ArrowDown:"brake", KeyS:"brake",
   };
   window.addEventListener("keydown", function(e){
+    if (/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || "")) return;
     if ((e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyF") && !e.repeat){
       toggleNitroTap(); e.preventDefault();
     }
