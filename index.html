@@ -9964,8 +9964,9 @@ var NET_ICE = { iceServers: [
   { urls: "stun:global.stun.twilio.com:3478" },
   /* TURN 中繼（PeerJS 免費公開服務）：嚴格 NAT／手機網絡直連唔通時靠佢轉發，
      冇咗佢好多網絡會「連唔到網」；自訂 config 會蓋過 PeerJS 預設，所以要寫返入嚟 */
-  { urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"],
-    username: "peerjs", credential: "peerjsp" }
+  { urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478", "turns:eu-0.turn.peerjs.com:5349", "turns:us-0.turn.peerjs.com:5349", "turn:eu-0.turn.peerjs.com:3478?transport=tcp", "turn:us-0.turn.peerjs.com:3478?transport=tcp"],
+    username: "peerjs", credential: "peerjsp" },
+  { urls: ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443", "turn:openrelay.metered.ca:443?transport=tcp"], username: "openrelayproject", credential: "openrelayproject" }
 ]};
 function netPeerOptions(){ return { debug: 0, config: NET_ICE }; }
 function escHtml(s){ return String(s == null ? "" : s).replace(/[<>&"']/g, ""); }
