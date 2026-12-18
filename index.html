@@ -1835,6 +1835,7 @@ var I18N = {
 "⚠️ 連線中斷（逾5秒收唔到房主更新），AI 接手全部對手，比賽繼續！": "⚠️ Connection lost (no host update for over 5s) — AI takes over all rivals, race continues!",
 "🌐 聯網比賽唔可以暫停，其他人照跑緊！": "🌐 Online races can't pause — everyone else is still racing!",
 "⏳ 只有房主可以重新開賽，返大堂等佢啦": "⏳ Only the host can restart — back to the lobby to wait",
+"⏳ 只有房主可以開賽": "⏳ Only the host can start the race",
 "🌐 房間 ": "🌐 Room ",
 "・真人 ": " · Humans ",
 "🌐 真人": "🌐 Human",
@@ -9922,10 +9923,10 @@ document.querySelectorAll("#diffSeg button").forEach(function(b){
 
   document.getElementById("startBtn").addEventListener("click", function(){
     AudioSys.init();
+    if (NET.role === "guest"){ guestHostOnlyStart(); return; }
     if (G.mode === "online"){
       if (NET.role === "host"){ startOnlineRaceAsHost(); return; }
-      if (NET.role === "guest"){ setOnlineStatus("⏳ 你係客人，要等房主撳開賽。"); }
-      else setOnlineStatus("🌐 先開房或者入朋友間房，先可以聯網開賽；唔想等就撳 AI 賽。", "err");
+      setOnlineStatus("🌐 先開房或者入朋友間房，先可以聯網開賽；唔想等就撳 AI 賽。", "err");
       document.getElementById("onlinePanel").scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
@@ -9944,7 +9945,7 @@ var NET = {
   code: null, myId: null, roster: [],
   raceId: null, lineup: null, racing: false,
   busy: false, lastSendAt: 0, lastProfileSig: "", joinAttempts: 0, helloTimer: null,
-  joinTimer: null, createTimer: null, welcomed: false, retries: 0,
+  joinTimer: null, createTimer: null, welcomed: false, retries: 0, keepAliveTimer: null,
   lastGuestStateAt: {}, lastHostSnapAt: 0
 };
 var NET_HEARTBEAT_TIMEOUT_MS = 5000; /* 靜默斷線：逾 5 秒冇狀態／快照就 AI 接手 */
@@ -9968,6 +9969,11 @@ function setOnlineStatus(text, kind){
   if (!el) return;
   el.textContent = text;
   el.className = kind || "";
+}
+function guestHostOnlyStart(){
+  /* 客人撳開始／再賽／重新開始：唔開賽、唔離房，只提示等房主 */
+  setOnlineStatus("⏳ 只有房主可以開賽");
+  showToast("⏳ 只有房主可以開賽", 2200);
 }
 function humanCount(){ return NET.roster.length; }
 function updateOnlineUI(){
@@ -10099,7 +10105,7 @@ function sbConnect(code, onJoined, onFail){
     clearInterval(NET.pingTimer); NET.pingTimer = null;
     if (!settled){ settled = true; onFail(); return; }
     if (NET.role === "guest") guestHostGone();
-    else if (NET.role === "host" && !NET.racing)
+    else if (NET.role === "host" && (!NET.racing || G.state === "finished" || G.state === "select"))
       netFail("❌ 同伺服器斷線，房間已關閉。撳下面同 AI 賽，或者重新開房。");
     /* 房主比賽中斷線：客人逾 5 秒收唔到快照會 AI 接手，房主照跑完 */
   };
@@ -10111,6 +10117,16 @@ function lobbyMsg(){
            difficulty: G.difficulty };
 }
 function broadcastLobby(){ if (NET.role === "host") netBroadcast(lobbyMsg()); }
+/* 房間心跳：獨立 interval，唔靠遊戲主循環。比賽結束／結果頁／返選角
+   主循環停咗都要繼續報到，否則對方 5 秒收唔到更新會誤判斷線清房。 */
+function startNetKeepAlive(){
+  clearInterval(NET.keepAliveTimer);
+  NET.keepAliveTimer = setInterval(function(){
+    if (!NET.role || !NET.wsJoined) return;
+    if (NET.role === "host") netBroadcast({ t: "ping" });
+    else netSend(NET.hostId || null, { t: "ping" });
+  }, 2000);
+}
 function applyTrackDiffUI(){
   updateTrackPickerUI();
   document.querySelectorAll("#diffSeg button").forEach(function(x){
@@ -10135,6 +10151,7 @@ function netProfileChanged(){
 function netCleanup(silent){
   clearTimeout(NET.joinTimer); clearTimeout(NET.createTimer); clearInterval(NET.helloTimer); NET.helloTimer = null;
   clearInterval(NET.pingTimer); NET.pingTimer = null;
+  clearInterval(NET.keepAliveTimer); NET.keepAliveTimer = null;
   NET.joinTimer = NET.createTimer = null;
   var ws = NET.ws; NET.ws = null; NET.wsJoined = false;
   if (ws){
@@ -10179,6 +10196,7 @@ function createRoom(){
     var prof = myProfile();
     NET.roster = [{ id: NET.myId, name: prof.name, charIdx: prof.charIdx, host: true }];
     NET.lastProfileSig = prof.name + "|" + prof.charIdx + "|" + G.trackChoice + "|" + G.difficulty;
+    startNetKeepAlive();
     setOnlineStatus("✅ 房開好！代碼 " + NET.code + "，俾朋友入呢個碼加入。你係房主，要開住呢頁等佢哋；人齊撳下面開賽，唔夠人 AI 自動補位。", "ok");
     renderLobbySlots();
     AudioSys.itemReady();
@@ -10206,6 +10224,9 @@ function handleHostMsg(msg){
     netSend(from, lobbyMsg());
     broadcastLobby();
     renderLobbySlots();
+  } else if (msg.t === "ping"){
+    if (NET.roster.some(function(m){ return m.id === from; }))
+      NET.lastGuestStateAt[from] = performance.now();
   } else if (msg.t === "state" && NET.racing && msg.raceId === NET.raceId){
     if (applyPackedState(msg.s, from))
       NET.lastGuestStateAt[from] = performance.now();
@@ -10256,6 +10277,7 @@ function joinRoom(codeRaw){
   sbConnect(code, function(){
     var prof = myProfile();
     NET.lastProfileSig = prof.name + "|" + prof.charIdx + "|" + G.trackChoice + "|" + G.difficulty;
+    startNetKeepAlive();
     netSend(null, { t: "hello", name: prof.name, charIdx: prof.charIdx });
     setOnlineStatus("⏳ 已入頻道，等房主確認入房…");
     clearInterval(NET.helloTimer);
@@ -10271,7 +10293,10 @@ function joinRoom(codeRaw){
 function handleGuestMsg(msg, code){
   /* 已認房主之後，只收房主嘅訊息（其他客人／撞碼房主唔理） */
   if (NET.hostId && msg.from !== NET.hostId) return;
-  if (msg.t === "lobby"){
+  if (msg.t === "ping"){
+    if (NET.hostId && msg.from === NET.hostId) NET.lastHostSnapAt = performance.now();
+  } else if (msg.t === "lobby"){
+    NET.lastHostSnapAt = performance.now();
     clearTimeout(NET.joinTimer);
     var first = !NET.welcomed;
     NET.welcomed = true;
@@ -10317,7 +10342,7 @@ function handleGuestMsg(msg, code){
 }
 function guestHostGone(silent){
   if (!NET.ws && !NET.role) return;
-  if (NET.racing && (G.state === "racing" || G.state === "countdown" || G.state === "finished")){
+  if (NET.racing && (G.state === "racing" || G.state === "countdown")){
     /* 房主走咗／靜默斷線：全部對手交俾本機 AI，比賽照完成 */
     G.racers.forEach(function(r){ if (r.isRemote){ r.isRemote = false; r.netTarget = null; } });
     showToast(silent
@@ -10489,7 +10514,8 @@ function updateRemote(r, dt){
    房主逐位客人睇最後狀態時間；客人睇最後房主快照時間。逾 5 秒觸發。 */
 function netHeartbeatCheck(now){
   if (!NET.racing || !NET.role || !G.player) return;
-  if (G.state !== "countdown" && G.state !== "racing" && G.state !== "finished") return;
+  /* 逾時接手只限倒數／比賽中；finished／結果頁／選角大堂有心跳保房，唔清房 */
+  if (G.state !== "countdown" && G.state !== "racing") return;
   now = (typeof now === "number" && isFinite(now)) ? now : performance.now();
   if (NET.role === "host"){
     Object.keys(NET.lastGuestStateAt).forEach(function(peerId){
@@ -10559,7 +10585,7 @@ function bindOnlineLobby() {
   document.getElementById("lobbyStartBtn").addEventListener("click", function(){
     AudioSys.init();
     if (NET.role === "host") startOnlineRaceAsHost();
-    else if (NET.role === "guest") setOnlineStatus("⏳ 你係客人，要等房主撳開賽。");
+    else if (NET.role === "guest") guestHostOnlyStart();
     else setOnlineStatus("🌐 先開房或者入朋友間房，先可以聯網開賽；唔想等就撳 AI 賽。", "err");
   });
   document.getElementById("fallbackBtn").addEventListener("click", function(){
@@ -10704,6 +10730,9 @@ startLoop();
 function backToSelect(){
   hideAttackerBadge();
   NET.racing = false; NET.lineup = null; NET.raceId = null;
+  /* 返選角唔離房：房主即刻廣播大堂、客人即刻報到，心跳 interval 繼續保房 */
+  if (NET.role === "host") broadcastLobby();
+  else if (NET.role === "guest" && NET.hostId) netSend(NET.hostId, { t: "ping" });
   G.state = "select";
   if (rafId) cancelAnimationFrame(rafId);
   AudioSys.setEngine(0, false, false);
@@ -10786,19 +10815,15 @@ function bindInput(){
   });
   document.getElementById("restartBtn").addEventListener("click", function(){
     AudioSys.init();
-    if (G.mode === "online" && NET.role === "host"){ startOnlineRaceAsHost(); return; }
-    if (G.mode === "online" && NET.role === "guest"){ backToSelect(); setOnlineStatus("⏳ 你係客人，要等房主撳開賽。"); return; }
+    if (NET.role === "guest"){ guestHostOnlyStart(); return; }
+    if (NET.role === "host"){ startOnlineRaceAsHost(); return; }
     startRace();
   });
   document.getElementById("quitBtn").addEventListener("click", backToSelect);
   document.getElementById("againBtn").addEventListener("click", function(){
     AudioSys.init();
-    if (G.mode === "online" && NET.role === "host"){ startOnlineRaceAsHost(); return; }
-    if (G.mode === "online" && NET.role === "guest"){
-      backToSelect();
-      setOnlineStatus("⏳ 只有房主可以重新開賽，返大堂等佢啦");
-      return;
-    }
+    if (NET.role === "guest"){ guestHostOnlyStart(); return; }
+    if (NET.role === "host"){ startOnlineRaceAsHost(); return; }
     startRace();
   });
   document.getElementById("changeBtn").addEventListener("click", backToSelect);
