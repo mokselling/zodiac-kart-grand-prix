@@ -11153,7 +11153,7 @@ resizeCanvas();
   anchor.after(quick); quick.after(panel);
   var node=panel.nextSibling;
   while(node){ var next=node.nextSibling; panel.appendChild(node); node=next; }
-  var sub=document.querySelector('.subtitle'); if(sub) sub.textContent='10 部車鬥快 3 圈，撳掣即玩！';
+  var sub=document.querySelector('.subtitle'); if(sub) sub.textContent='10 karts, 3 laps — tap and race!';
   function syncLang(){ var en=document.querySelector('.langToggle button[data-lang="en"].on'); var b=document.getElementById('quickStartBtn'),h=document.getElementById('quickHint'); if(en){b.textContent='🏁 START RACE';h.innerHTML='Random racer · Random track · Auto-accelerate — tap and go<br>⚙️ Tap gear to choose racer / track / online';}else{b.textContent='🏁 開始比賽';h.innerHTML='隨機車手・隨機跑道・自動加速，撳掣即玩<br>⚙️ 撳齒輪可以揀車手／地圖／聯網';} }
   document.querySelectorAll('.langToggle button').forEach(function(b){ b.addEventListener('click',function(){ setTimeout(syncLang,0); }); });
   syncLang();
