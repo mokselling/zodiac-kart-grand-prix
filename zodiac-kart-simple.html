@@ -1281,7 +1281,6 @@ body.forceLandscape #btnSkill .cd { font-size: 10.5px; min-height: 12px; }
   <button class="ctlBtn" id="btnSkill" aria-label="放專屬技能"><span class="big" id="skillIcon">✨</span><span class="lbl" id="skillName">技能</span><span id="skillEnergy" aria-hidden="true"><span class="seg" id="skillSeg1"></span><span class="seg" id="skillSeg2"></span><span class="seg" id="skillSeg3"></span></span><span class="cd" id="skillCd">儲能量…</span></button>
 </section>
 
-<div id="rotateHint" role="note"><span class="phoneIco" aria-hidden="true">📱</span><span>打橫部手機玩，視野闊好多，左右拇指啱啱好！直版都玩得。</span><button id="rotateHintClose" aria-label="唔使提我">✕</button></div>
 
 <!-- 暫停 -->
 <div class="overlay hidden" id="pauseOverlay">
@@ -10947,9 +10946,6 @@ function bindInput(){
   window.addEventListener("resize", onViewportChange);
   window.addEventListener("orientationchange", function(){ setTimeout(onViewportChange, 60); });
   if (window.visualViewport) window.visualViewport.addEventListener("resize", onViewportChange);
-  document.getElementById("rotateHintClose").addEventListener("click", function(){
-    document.getElementById("rotateHint").classList.add("dismissed");
-  });
   document.addEventListener("visibilitychange", function(){
     if (document.hidden && G.state === "racing" && !(G.mode === "online" && NET.racing && NET.role)) document.getElementById("pauseBtn").click();
   });
